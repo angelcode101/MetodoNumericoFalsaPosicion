@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Método de Falsa Posición (Regula Falsi)</title>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #7f8c8d;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .formula {
+            background: #ecf0f1;
+            padding: 15px;
+            border-left: 4px solid #e74c3c;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+        .important {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .example {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background: #e74c3c;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .plot-container {
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+        .note {
+            background: #e3f2fd;
+            padding: 10px;
+            border-left: 4px solid #2196f3;
+            margin: 10px 0;
+        }
+        .highlight {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>📐 Método de Falsa Posición (Regula Falsi)</h1>
+
+    <div class="section">
+        <h2>¿Qué es el Método de Falsa Posición?</h2>
+        
+        <p>El método de la <strong>Falsa Posición</strong> (también llamado <em>Regula Falsi</em> o <em>interpolación lineal</em>) es un método numérico para encontrar raíces que <strong>mejora la bisección</strong> usando la información de los valores de la función.</p>
+        
+        <h3>💡 Idea Principal</h3>
+        
+        <div class="note">
+            <strong>Bisección:</strong> Divide el intervalo siempre a la mitad (no importa qué tan cerca esté cada extremo de cero)
+            <br><br>
+            <strong>Falsa Posición:</strong> Une los puntos con una LÍNEA RECTA y usa donde esa línea cruza el eje x como nueva aproximación
+        </div>
+        
+        <p>El nombre "Falsa Posición" viene de que <strong>reemplazamos la curva real por una línea recta</strong>, dando una posición "falsa" pero más precisa de la raíz.</p>
+    </div>
+
+    <div class="section">
+        <h2>📈 Visualización Geométrica</h2>
+        <div class="plot-container">
+            <div id="geometricPlot" style="width:100%; height:500px;"></div>
+        </div>
+        
+        <div class="note">
+            <strong>Observa:</strong> En lugar de tomar el punto medio (como en bisección), trazamos una línea recta entre (xₗ, f(xₗ)) y (xᵤ, f(xᵤ)). El punto donde esta línea cruza el eje x es nuestra nueva aproximación xᵣ.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📐 Deducción de la Fórmula</h2>
+        
+        <h3>Método 1: Ecuación de la Recta</h3>
+        
+        <p>Sean dos puntos: <code>(xₗ, f(xₗ))</code> y <code>(xᵤ, f(xᵤ))</code> con f(xₗ) < 0 y f(xᵤ) > 0</p>
+        
+        <div class="formula">
+<strong>La recta que pasa por estos dos puntos tiene ecuación:</strong>
+
+<pre style="font-size: 1.1em; line-height: 2;">
+y - f(xₗ) = [f(xᵤ) - f(xₗ)]/(xᵤ - xₗ) · (x - xₗ)
+</pre>
+
+<strong>Cuando la recta cruza el eje x, y = 0 y x = xᵣ:</strong>
+
+<pre style="font-size: 1.0em; line-height: 1.8;">
+<strong>PASO 1:</strong>
+0 - f(xₗ) = [f(xᵤ) - f(xₗ)]/(xᵤ - xₗ) · (xᵣ - xₗ)
+
+<strong>PASO 2: Multiplicar ambos lados por (xᵤ - xₗ):</strong>
+-f(xₗ)·(xᵤ - xₗ) = [f(xᵤ) - f(xₗ)]·(xᵣ - xₗ)
+
+<strong>PASO 3: Expandir el lado derecho:</strong>
+-f(xₗ)·(xᵤ - xₗ) = f(xᵤ)·(xᵣ - xₗ) - f(xₗ)·(xᵣ - xₗ)
+
+<strong>PASO 4: Expandir todo:</strong>
+-f(xₗ)·xᵤ + f(xₗ)·xₗ = f(xᵤ)·xᵣ - f(xᵤ)·xₗ - f(xₗ)·xᵣ + f(xₗ)·xₗ
+
+<strong>PASO 5: Cancelar f(xₗ)·xₗ en ambos lados:</strong>
+-f(xₗ)·xᵤ = f(xᵤ)·xᵣ - f(xᵤ)·xₗ - f(xₗ)·xᵣ
+
+<strong>PASO 6: Agrupar términos con xᵣ:</strong>
+f(xᵤ)·xᵣ - f(xₗ)·xᵣ = f(xᵤ)·xₗ - f(xₗ)·xᵤ
+
+xᵣ·[f(xᵤ) - f(xₗ)] = f(xᵤ)·xₗ - f(xₗ)·xᵤ
+
+<strong>PASO 7: Dividir entre [f(xᵤ) - f(xₗ)]:</strong>
+
+       f(xᵤ)·xₗ - f(xₗ)·xᵤ
+xᵣ = ─────────────────────
+        f(xᵤ) - f(xₗ)
+
+<strong>PASO 8: Factorizar para obtener xₗ afuera</strong>
+
+Queremos expresar xᵣ como: xᵣ = xₗ - (algo)
+Para esto, sumamos y restamos xₗ·f(xₗ) en el numerador:
+
+<strong>8.1) Sumar y restar xₗ·f(xₗ):</strong>
+
+       f(xᵤ)·xₗ - f(xₗ)·xᵤ + xₗ·f(xₗ) - xₗ·f(xₗ)
+xᵣ = ──────────────────────────────────────────────
+                  f(xᵤ) - f(xₗ)
+
+<strong>8.2) Reorganizar términos:</strong>
+
+       [f(xᵤ)·xₗ - xₗ·f(xₗ)] + [xₗ·f(xₗ) - f(xₗ)·xᵤ]
+xᵣ = ──────────────────────────────────────────────────
+                    f(xᵤ) - f(xₗ)
+
+       [xₗ·f(xᵤ) - xₗ·f(xₗ)] + [xₗ·f(xₗ) - xᵤ·f(xₗ)]
+xᵣ = ──────────────────────────────────────────────────
+                    f(xᵤ) - f(xₗ)
+
+<strong>8.3) Factorizar cada corchete:</strong>
+
+       xₗ·[f(xᵤ) - f(xₗ)] + f(xₗ)·[xₗ - xᵤ]
+xᵣ = ──────────────────────────────────────
+              f(xᵤ) - f(xₗ)
+
+<strong>8.4) Separar en dos fracciones:</strong>
+
+       xₗ·[f(xᵤ) - f(xₗ)]      f(xₗ)·[xₗ - xᵤ]
+xᵣ = ─────────────────────  +  ─────────────────
+         f(xᵤ) - f(xₗ)          f(xᵤ) - f(xₗ)
+
+<strong>8.5) Simplificar la primera fracción:</strong>
+
+            f(xₗ)·[xₗ - xᵤ]
+xᵣ = xₗ  +  ─────────────────
+              f(xᵤ) - f(xₗ)
+
+<strong>PASO 9: Simplificar el signo:</strong>
+
+Como [xₗ - xᵤ] = -(xᵤ - xₗ):
+
+            f(xₗ)·(-(xᵤ - xₗ))
+xᵣ = xₗ  +  ────────────────────
+               f(xᵤ) - f(xₗ)
+
+            -f(xₗ)·(xᵤ - xₗ)
+xᵣ = xₗ  +  ─────────────────
+               f(xᵤ) - f(xₗ)
+
+            f(xₗ)·(xᵤ - xₗ)
+xᵣ = xₗ  -  ─────────────────
+              f(xᵤ) - f(xₗ)
+</pre>
+        </div>
+
+<div style="background: #28a745; color: white; padding: 15px; margin: 20px 0; border-radius: 8px; font-size: 1.3em; text-align: center;">
+<strong>FÓRMULA FINAL (desde xₗ):</strong>
+<pre style="margin: 10px 0; color: white; font-family: 'Courier New', monospace; line-height: 2.5;">
+           f(xₗ)·(xᵤ - xₗ)
+xᵣ = xₗ - ─────────────────
+            f(xᵤ) - f(xₗ)
+</pre>
+</div>
+
+        <h3>Forma Equivalente (desde xᵤ):</h3>
+
+<div style="background: #17a2b8; color: white; padding: 15px; margin: 20px 0; border-radius: 8px; font-size: 1.3em; text-align: center;">
+<strong>Por simetría:</strong>
+<pre style="margin: 10px 0; color: white; font-family: 'Courier New', monospace; line-height: 2.5;">
+           f(xᵤ)·(xₗ - xᵤ)
+xᵣ = xᵤ - ─────────────────
+            f(xₗ) - f(xᵤ)
+</pre>
+</div>
+
+        <h3>Método 2: Triángulos Semejantes</h3>
+        
+        <div class="formula">
+<strong>Proporción de triángulos semejantes:</strong>
+
+<pre style="font-size: 1.1em; line-height: 2;">
+El triángulo izquierdo tiene:
+- Base: (xᵣ - xₗ)
+- Altura: |f(xₗ)| = -f(xₗ)  [porque f(xₗ) < 0]
+
+El triángulo derecho tiene:
+- Base: (xᵤ - xᵣ)
+- Altura: |f(xᵤ)| = f(xᵤ)   [porque f(xᵤ) > 0]
+
+Por semejanza:
+altura₁/base₁ = altura₂/base₂
+
+-f(xₗ)/(xᵣ - xₗ) = f(xᵤ)/(xᵤ - xᵣ)
+
+Multiplicando en cruz:
+-f(xₗ)·(xᵤ - xᵣ) = f(xᵤ)·(xᵣ - xₗ)
+
+Expandiendo y agrupando xᵣ:
+xᵣ·[f(xₗ) - f(xᵤ)] = -(f(xₗ)·xᵤ + f(xᵤ)·xₗ)
+
+       f(xₗ)·xᵤ + f(xᵤ)·xₗ
+xᵣ = ─────────────────────
+        f(xᵤ) - f(xₗ)
+</pre>
+        </div>
+
+        <div class="plot-container">
+            <div id="trianglesPlot" style="width:100%; height:600px;"></div>
+        </div>
+        
+        <div class="note">
+            <strong>Visualización de triángulos semejantes:</strong> Los triángulos rojo (izquierdo) y azul (derecho) son semejantes. Sus alturas son |f(xₗ)| y |f(xᵤ)|, y sus bases son (xᵣ - xₗ) y (xᵤ - xᵣ) respectivamente. La proporción entre altura y base es la misma en ambos triángulos.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🧮 Ejemplo Numérico</h2>
+        
+        <div class="example">
+            <h3>Problema: Población de Conejos</h3>
+            <p><strong>Fórmula:</strong> P(t) = 1000 / (1 + 19·e^(-0.5t))</p>
+            <p><strong>Pregunta:</strong> ¿En qué mes hay exactamente 750 conejos?</p>
+            <p><strong>Ecuación a resolver:</strong> f(t) = 1000/(1 + 19·e^(-0.5t)) - 750 = 0</p>
+        </div>
+
+        <div class="highlight">
+            <h3>Valores Iniciales</h3>
+            
+            <p><strong>Para t = 0:</strong></p>
+<pre style="font-size: 1.05em; line-height: 1.8;">
+f(0) = 1000/(1 + 19·e^0) - 750
+     = 1000/(1 + 19·1) - 750
+     = 1000/20 - 750
+     = 50 - 750
+     = <strong>-700</strong>
+</pre>
+
+            <p><strong>Para t = 10:</strong></p>
+<pre style="font-size: 1.05em; line-height: 1.8;">
+f(10) = 1000/(1 + 19·e^(-0.5·10)) - 750
+      = 1000/(1 + 19·e^(-5)) - 750
+      = 1000/(1 + 19·0.006738) - 750
+      = 1000/(1 + 0.128012) - 750
+      = 1000/1.128012 - 750
+      = 886.5083 - 750
+      = <strong>136.5083</strong>
+</pre>
+        </div>
+
+        <div class="highlight">
+            <h3>Primera Iteración</h3>
+            
+            <p>Con valores iniciales: xₗ = 0, xᵤ = 10</p>
+            <p>f(xₗ) = -700, f(xᵤ) = 136.5083</p>
+            
+<pre style="font-size: 1.05em; line-height: 2;">
+Usando: xᵣ = xᵤ - f(xᵤ)·(xₗ - xᵤ) / (f(xₗ) - f(xᵤ))
+
+xᵣ = 10 - [136.5083·(0 - 10)] / [(-700) - 136.5083]
+
+xᵣ = 10 - [136.5083·(-10)] / [-836.5083]
+
+xᵣ = 10 - [-1365.083] / [-836.5083]
+
+xᵣ = 10 - 1.6319
+
+xᵣ ≈ <strong>8.3681</strong>
+</pre>
+
+<strong>Verificación:</strong>
+<pre style="font-size: 1.05em; line-height: 1.8;">
+f(8.3681) = 1000/(1 + 19·e^(-0.5·8.3681)) - 750
+          ≈ 775.50 - 750
+          ≈ 25.50
+</pre>
+
+<p><strong>Nuevo intervalo:</strong> Como f(xₗ)·f(xᵣ) = (-700)·(25.50) < 0, la raíz está en [0, 8.3681]</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📊 Tabla de Iteraciones</h2>
+        <table id="correctTable">
+            <thead>
+                <tr>
+                    <th>Iter</th>
+                    <th>xₗ</th>
+                    <th>xᵤ</th>
+                    <th>f(xₗ)</th>
+                    <th>f(xᵤ)</th>
+                    <th>xᵣ</th>
+                    <th>f(xᵣ)</th>
+                    <th>Error (%)</th>
+                    <th>Nuevo Intervalo</th>
+                </tr>
+            </thead>
+            <tbody id="correctBody">
+            </tbody>
+        </table>
+        
+        <div id="correctResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>📈 Visualización del Método</h2>
+        <div class="plot-container">
+            <div id="correctPlot" style="width:100%; height:500px;"></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📐 Resumen de Fórmulas</h2>
+        
+        <div class="important">
+            <h3>Fórmulas del Método de Falsa Posición:</h3>
+            
+            <p><strong>Forma 1 (desde xₗ):</strong></p>
+            <div class="formula" style="background: white; font-size: 1.3em; text-align: center;">
+<pre style="line-height: 2.5;">
+           f(xₗ)·(xᵤ - xₗ)
+xᵣ = xₗ - ─────────────────
+            f(xᵤ) - f(xₗ)
+</pre>
+            </div>
+            
+            <p><strong>Forma 2 (desde xᵤ):</strong></p>
+            <div class="formula" style="background: white; font-size: 1.3em; text-align: center;">
+<pre style="line-height: 2.5;">
+           f(xᵤ)·(xₗ - xᵤ)
+xᵣ = xᵤ - ─────────────────
+            f(xₗ) - f(xᵤ)
+</pre>
+            </div>
+            
+            <p><strong>Forma simétrica:</strong></p>
+            <div class="formula" style="background: white; font-size: 1.3em; text-align: center;">
+<pre style="line-height: 2.5;">
+       xₗ·f(xᵤ) - xᵤ·f(xₗ)
+xᵣ = ─────────────────────
+        f(xᵤ) - f(xₗ)
+</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>⚖️ Comparación con Bisección</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Característica</th>
+                    <th>Bisección</th>
+                    <th>Falsa Posición</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Fórmula</strong></td>
+                    <td>xᵣ = (a + b) / 2</td>
+                    <td>xᵣ = b - f(b)·(a-b)/(f(a)-f(b))</td>
+                </tr>
+                <tr>
+                    <td><strong>Información usada</strong></td>
+                    <td>Solo signos</td>
+                    <td>Signos + valores</td>
+                </tr>
+                <tr>
+                    <td><strong>Convergencia típica</strong></td>
+                    <td>Lineal (lenta)</td>
+                    <td>Superlineal (rápida)</td>
+                </tr>
+                <tr>
+                    <td><strong>Error predecible</strong></td>
+                    <td>✓ SÍ: (b-a)/2ⁿ</td>
+                    <td>✗ NO</td>
+                </tr>
+                <tr>
+                    <td><strong>Robustez</strong></td>
+                    <td>⭐⭐⭐⭐⭐</td>
+                    <td>⭐⭐⭐⭐</td>
+                </tr>
+                <tr>
+                    <td><strong>Velocidad (promedio)</strong></td>
+                    <td>⭐⭐⭐</td>
+                    <td>⭐⭐⭐⭐</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>🎯 ¿Cuándo Usar el Método de Falsa Posición?</h2>
+        
+        <div class="important">
+            <h3>✅ USAR Falsa Posición cuando:</h3>
+            <ol>
+                <li><strong>La función es aproximadamente lineal</strong> en el intervalo de búsqueda
+                    <ul>
+                        <li>Funciones racionales suaves</li>
+                        <li>Funciones exponenciales en intervalos pequeños</li>
+                        <li>Funciones con pendiente casi constante</li>
+                    </ul>
+                </li>
+                <li><strong>Necesitas convergencia rápida</strong> y la función es suave
+                    <ul>
+                        <li>Típicamente converge en 3-5 iteraciones vs 7-10 de bisección</li>
+                    </ul>
+                </li>
+                <li><strong>No tienes información sobre derivadas</strong>
+                    <ul>
+                        <li>Solo necesitas evaluar f(x), no f'(x)</li>
+                    </ul>
+                </li>
+                <li><strong>La curvatura es moderada</strong>
+                    <ul>
+                        <li>f''(x) no es muy grande en el intervalo</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="example">
+            <h3>📊 Ejemplo de Función IDEAL para Falsa Posición</h3>
+            <p><strong>Función:</strong> f(x) = 2x - 5</p>
+            <p><strong>Razón:</strong> Es lineal → la "falsa posición" da la raíz exacta en 1 iteración</p>
+            <div id="idealCase" style="width:100%; height:400px;"></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>⚠️ ¿Cuándo NO Usar Falsa Posición?</h2>
+        
+        <div class="example" style="background: #f8d7da; border-left-color: #dc3545;">
+            <h3>❌ NO USAR Falsa Posición cuando:</h3>
+            <ol>
+                <li><strong>La función tiene alta curvatura</strong>
+                    <ul>
+                        <li>Funciones como x¹⁰, e^x con intervalos grandes</li>
+                        <li>La aproximación lineal es muy mala</li>
+                        <li><strong>Resultado:</strong> Convergencia MUY lenta o estancamiento</li>
+                    </ul>
+                </li>
+                <li><strong>Hay asíntotas verticales cerca</strong>
+                    <ul>
+                        <li>f(x) = 1/(x-a) con raíz cerca de x = a</li>
+                        <li>La pendiente cambia drásticamente</li>
+                    </ul>
+                </li>
+                <li><strong>La función tiene cambios de concavidad</strong>
+                    <ul>
+                        <li>Puntos de inflexión en el intervalo</li>
+                        <li>f''(x) cambia de signo</li>
+                    </ul>
+                </li>
+                <li><strong>Necesitas garantías de velocidad de convergencia</strong>
+                    <ul>
+                        <li>Bisección tiene error predecible: ε ≤ (b-a)/2ⁿ</li>
+                        <li>Falsa Posición no tiene fórmula del error</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="important">
+            <h3>🔍 Caso Problemático: Alta Curvatura</h3>
+            <p><strong>Problema:</strong> f(x) = x¹⁰ - 1 en [0, 1.3]</p>
+            <p><strong>Raíz verdadera:</strong> x = 1</p>
+            <p><strong>Curvatura:</strong> f''(x) = 90x⁸ → MUY grande cerca de x = 1</p>
+            
+            <div id="badCase" style="width:100%; height:400px; margin: 20px 0;"></div>
+            
+            <p><strong>Resultado:</strong></p>
+            <ul>
+                <li>Bisección: ~14 iteraciones</li>
+                <li>Falsa Posición: ~39 iteraciones (¡casi 3 veces más lento!)</li>
+                <li><strong>Razón:</strong> La recta secante da aproximaciones muy alejadas de la raíz</li>
+            </ul>
+        </div>
+
+        <div class="note">
+            <h3>🧠 Heurística Rápida: ¿Usar Falsa Posición?</h3>
+            <p><strong>Grafica mentalmente</strong> (o en papel) la función:</p>
+            <ol>
+                <li>¿Se ve "casi recta" en el intervalo? → <strong>USA Falsa Posición</strong></li>
+                <li>¿Tiene curvas pronunciadas o forma de "palo de hockey"? → <strong>USA Bisección</strong></li>
+                <li>¿No estás seguro? → <strong>Empieza con Bisección</strong> (más seguro)</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🔧 Solución: Falsa Posición Modificada</h2>
+        
+        <p>Para evitar el estancamiento unilateral, existe la <strong>Falsa Posición Modificada</strong>:</p>
+        
+        <div class="formula">
+<strong>Regla de modificación (Illinois):</strong>
+
+<pre style="font-size: 1.05em; line-height: 1.8;">
+Si un extremo se repite 2 veces consecutivas:
+    Dividir su valor de función entre 2
+
+Ejemplo:
+    Si xₗ no cambia en 2 iteraciones:
+        f(xₗ) := f(xₗ) / 2
+    
+    Luego calcular xᵣ con el nuevo f(xₗ)
+</pre>
+        </div>
+
+        <div class="note">
+            <p><strong>Efecto:</strong> Fuerza al método a mover ambos extremos del intervalo</p>
+            <p><strong>Resultado:</strong> Convergencia más balanceada, similar a bisección en robustez pero más rápida</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📊 Tabla Comparativa: ¿Cuándo Usar Cada Método?</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Situación</th>
+                    <th>Método Recomendado</th>
+                    <th>Razón</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Función casi lineal</td>
+                    <td style="background: #d4edda;"><strong>Falsa Posición</strong></td>
+                    <td>Converge en 2-4 iteraciones</td>
+                </tr>
+                <tr>
+                    <td>Función muy curvada (x¹⁰, e^x)</td>
+                    <td style="background: #d1ecf1;"><strong>Bisección</strong></td>
+                    <td>Evita estancamiento</td>
+                </tr>
+                <tr>
+                    <td>Necesito garantía de tiempo</td>
+                    <td style="background: #d1ecf1;"><strong>Bisección</strong></td>
+                    <td>Error predecible: (b-a)/2ⁿ</td>
+                </tr>
+                <tr>
+                    <td>Función suave sin curvatura extrema</td>
+                    <td style="background: #d4edda;"><strong>Falsa Posición</strong></td>
+                    <td>Típicamente más rápido</td>
+                </tr>
+                <tr>
+                    <td>No sé nada de la función</td>
+                    <td style="background: #d1ecf1;"><strong>Bisección</strong></td>
+                    <td>Más robusto por defecto</td>
+                </tr>
+                <tr>
+                    <td>Asíntotas o discontinuidades cercanas</td>
+                    <td style="background: #d1ecf1;"><strong>Bisección</strong></td>
+                    <td>No asume linealidad local</td>
+                </tr>
+                <tr>
+                    <td>Función logística, sigmoidea</td>
+                    <td style="background: #d4edda;"><strong>Falsa Posición</strong></td>
+                    <td>Suaves en intervalos razonables</td>
+                </tr>
+                <tr>
+                    <td>Polinomios de alto grado</td>
+                    <td style="background: #fff3cd;"><strong>Depende del intervalo</strong></td>
+                    <td>Prueba ambos o usa modificada</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>✅ Ventajas y ❌ Desventajas</h2>
+        
+        <h3>✅ Ventajas</h3>
+        <ul>
+            <li><strong>Converge más rápido</strong> que bisección (generalmente)</li>
+            <li><strong>Usa información de la función</strong> (valores, no solo signos)</li>
+            <li><strong>Siempre converge</strong> (si f(a)·f(b) < 0)</li>
+            <li><strong>No requiere derivadas</strong></li>
+            <li>Mejor para funciones con pendiente aproximadamente constante</li>
+        </ul>
+        
+        <h3>❌ Desventajas</h3>
+        <ul>
+            <li><strong>Convergencia unilateral:</strong> Un extremo del intervalo puede quedarse fijo</li>
+            <li><strong>No siempre es mejor:</strong> En funciones muy curvadas puede ser más lento que bisección</li>
+            <li><strong>No hay fórmula del error máximo</strong> (como en bisección: error ≤ (b-a)/2ⁿ)</li>
+            <li>El error aproximado puede ser engañoso</li>
+        </ul>
+    </div>
+
+    <script>
+        // ===== FUNCIÓN DEL PROBLEMA =====
+        function f(t) {
+            const L = 1000;
+            const k = 0.5;
+            const C = 19;
+            return L / (1 + C * Math.exp(-k * t)) - 750;
+        }
+        
+        // ===== MÉTODO DE FALSA POSICIÓN =====
+        function falsaPosicion(a, b, tol = 0.5, maxIter = 20) {
+            const iterations = [];
+            let xrPrev = a;
+            
+            for (let i = 0; i < maxIter; i++) {
+                const fa = f(a);
+                const fb = f(b);
+                
+                const xr = b - (fb * (a - b)) / (fa - fb);
+                const fr = f(xr);
+                
+                const error = i > 0 ? Math.abs((xr - xrPrev) / xr) * 100 : 100;
+                
+                const nuevoIntervalo = (fa * fr < 0) ? `[${a.toFixed(4)}, ${xr.toFixed(4)}]` : `[${xr.toFixed(4)}, ${b.toFixed(4)}]`;
+                
+                iterations.push({
+                    iter: i + 1,
+                    a: a.toFixed(6),
+                    b: b.toFixed(6),
+                    fa: fa.toFixed(4),
+                    fb: fb.toFixed(4),
+                    xr: xr.toFixed(6),
+                    fr: fr.toFixed(4),
+                    error: error.toFixed(4),
+                    interval: nuevoIntervalo
+                });
+                
+                if (Math.abs(fr) < 0.001 || error < tol) {
+                    iterations[i].interval = 'CONVERGIÓ ✓';
+                    return { root: xr, iterations };
+                }
+                
+                if (fa * fr < 0) {
+                    b = xr;
+                } else {
+                    a = xr;
+                }
+                
+                xrPrev = xr;
+            }
+            
+            return { root: (a + b) / 2, iterations };
+        }
+        
+        // Ejecutar falsa posición
+        const result = falsaPosicion(0, 10, 0.5);
+        
+        // Llenar tabla
+        const tbody = document.getElementById('correctBody');
+        result.iterations.forEach(row => {
+            const tr = document.createElement('tr');
+            const converged = row.interval.includes('CONVERGIÓ');
+            tr.style.background = converged ? '#d4edda' : '';
+            tr.style.fontWeight = converged ? 'bold' : 'normal';
+            
+            tr.innerHTML = `
+                <td>${row.iter}</td>
+                <td>${row.a}</td>
+                <td>${row.b}</td>
+                <td>${row.fa}</td>
+                <td>${row.fb}</td>
+                <td><strong>${row.xr}</strong></td>
+                <td>${row.fr}</td>
+                <td>${row.error}</td>
+                <td>${row.interval}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+        
+        // Resultado
+        document.getElementById('correctResult').innerHTML = `
+            <div class="highlight">
+                <h3>✅ Resultado</h3>
+                <p style="font-size: 1.3em;"><strong>t ≈ ${result.root.toFixed(4)} meses</strong></p>
+                <p>Iteraciones: ${result.iterations.length}</p>
+                <p>Error final: ${result.iterations[result.iterations.length-1].error}%</p>
+                <p>f(${result.root.toFixed(4)}) ≈ ${f(result.root).toFixed(6)}</p>
+            </div>
+        `;
+        
+        // ===== GRÁFICA GEOMÉTRICA INICIAL =====
+        const tValsGeo = [];
+        const fValsGeo = [];
+        for (let t = 0; t <= 10; t += 0.1) {
+            tValsGeo.push(t);
+            fValsGeo.push(f(t));
+        }
+        
+        const xl_geo = 0;
+        const xu_geo = 10;
+        const fxl_geo = f(xl_geo);
+        const fxu_geo = f(xu_geo);
+        const xr_geo = xu_geo - (fxu_geo * (xl_geo - xu_geo)) / (fxl_geo - fxu_geo);
+        
+        Plotly.newPlot('geometricPlot', [
+            {
+                x: tValsGeo,
+                y: fValsGeo,
+                mode: 'lines',
+                name: 'f(t) curva real',
+                line: { color: '#34495e', width: 3 }
+            },
+            {
+                x: [0, 10],
+                y: [0, 0],
+                mode: 'lines',
+                name: 'Eje x',
+                line: { color: '#95a5a6', width: 1 }
+            },
+            {
+                x: [xl_geo, xu_geo],
+                y: [fxl_geo, fxu_geo],
+                mode: 'lines',
+                name: 'Recta secante (interpolación lineal)',
+                line: { color: '#e74c3c', width: 3, dash: 'dash' }
+            },
+            {
+                x: [xl_geo, xu_geo],
+                y: [fxl_geo, fxu_geo],
+                mode: 'markers+text',
+                name: 'Puntos conocidos',
+                marker: { size: 14, color: '#3498db' },
+                text: [`(xₗ, f(xₗ))`, `(xᵤ, f(xᵤ))`],
+                textposition: ['bottom left', 'top right'],
+                textfont: { size: 14 }
+            },
+            {
+                x: [xr_geo],
+                y: [0],
+                mode: 'markers+text',
+                name: 'Nueva aproximación xᵣ',
+                marker: { size: 16, color: '#27ae60', symbol: 'star' },
+                text: ['xᵣ ≈ 8.37'],
+                textposition: 'bottom',
+                textfont: { size: 16, color: '#27ae60' }
+            }
+        ], {
+            title: {
+                text: 'Método de Falsa Posición: Interpolación Lineal<br>' +
+                      '<sub>La recta roja cruza el eje x en xᵣ (aproximación de la raíz)</sub>',
+                font: { size: 18 }
+            },
+            xaxis: { 
+                title: 'x',
+                range: [-0.5, 10.5]
+            },
+            yaxis: { 
+                title: 'f(x)',
+                gridcolor: '#ecf0f1'
+            },
+            showlegend: true,
+            height: 500
+        });
+        
+        // ===== GRÁFICA DE TRIÁNGULOS SEMEJANTES =====
+        const xl = 0;
+        const xu = 10;
+        const fxl = f(xl);
+        const fxu = f(xu);
+        const xr = xu - (fxu * (xl - xu)) / (fxl - fxu);
+        
+        // Triángulos
+        const tri1_x = [xl, xr, xl, xl];
+        const tri1_y = [0, 0, fxl, 0];
+        
+        const tri2_x = [xr, xu, xu, xr];
+        const tri2_y = [0, 0, fxu, 0];
+        
+        Plotly.newPlot('trianglesPlot', [
+            // Curva de la función (de fondo)
+            {
+                x: tValsGeo,
+                y: fValsGeo,
+                mode: 'lines',
+                name: 'f(x)',
+                line: { color: '#bdc3c7', width: 2, dash: 'dot' },
+                showlegend: false
+            },
+            // Recta secante
+            {
+                x: [xl, xu],
+                y: [fxl, fxu],
+                mode: 'lines',
+                name: 'Recta secante',
+                line: { color: '#2c3e50', width: 4 }
+            },
+            // Eje x
+            {
+                x: [xl - 1, xu + 1],
+                y: [0, 0],
+                mode: 'lines',
+                name: 'Eje x',
+                line: { color: '#000', width: 2 },
+                showlegend: false
+            },
+            // TRIÁNGULO IZQUIERDO (rojo)
+            {
+                x: tri1_x,
+                y: tri1_y,
+                fill: 'toself',
+                fillcolor: 'rgba(231, 76, 60, 0.3)',
+                line: { color: '#e74c3c', width: 3 },
+                mode: 'lines',
+                name: 'Triángulo izquierdo',
+                showlegend: true
+            },
+            // TRIÁNGULO DERECHO (azul)
+            {
+                x: tri2_x,
+                y: tri2_y,
+                fill: 'toself',
+                fillcolor: 'rgba(52, 152, 219, 0.3)',
+                line: { color: '#3498db', width: 3 },
+                mode: 'lines',
+                name: 'Triángulo derecho',
+                showlegend: true
+            },
+            // Cateto vertical izquierdo
+            {
+                x: [xl, xl],
+                y: [0, fxl],
+                mode: 'lines',
+                line: { color: '#e74c3c', width: 4, dash: 'dot' },
+                name: '|f(xₗ)|',
+                showlegend: false
+            },
+            // Cateto vertical derecho
+            {
+                x: [xu, xu],
+                y: [0, fxu],
+                mode: 'lines',
+                line: { color: '#3498db', width: 4, dash: 'dot' },
+                name: '|f(xᵤ)|',
+                showlegend: false
+            },
+            // Base horizontal izquierda
+            {
+                x: [xl, xr],
+                y: [0, 0],
+                mode: 'lines',
+                line: { color: '#e74c3c', width: 5 },
+                showlegend: false
+            },
+            // Base horizontal derecha
+            {
+                x: [xr, xu],
+                y: [0, 0],
+                mode: 'lines',
+                line: { color: '#3498db', width: 5 },
+                showlegend: false
+            },
+            // Puntos importantes
+            {
+                x: [xl, xr, xu],
+                y: [fxl, 0, fxu],
+                mode: 'markers+text',
+                marker: { size: 14, color: ['#e74c3c', '#f39c12', '#3498db'] },
+                text: [`(xₗ, f(xₗ))`, `xᵣ`, `(xᵤ, f(xᵤ))`],
+                textposition: ['top left', 'bottom center', 'top right'],
+                textfont: { size: 16, family: 'Arial Black' },
+                showlegend: false
+            }
+        ], {
+            title: {
+                text: 'Triángulos Semejantes: Demostración Visual<br>' +
+                      '<sub style="font-size: 14px;">|f(xₗ)|/(xᵣ-xₗ) = |f(xᵤ)|/(xᵤ-xᵣ)</sub>',
+                font: { size: 20 }
+            },
+            xaxis: { 
+                title: { text: 'x', font: { size: 16 } },
+                gridcolor: '#ecf0f1',
+                range: [-1, 11],
+                zeroline: false
+            },
+            yaxis: { 
+                title: { text: 'f(x)', font: { size: 16 } },
+                gridcolor: '#ecf0f1',
+                zeroline: false
+            },
+            showlegend: true,
+            plot_bgcolor: '#fafafa',
+            height: 600,
+            annotations: [
+                // Etiqueta base izquierda
+                {
+                    x: (xl + xr) / 2,
+                    y: -60,
+                    text: '<b>(xᵣ - xₗ)</b>',
+                    showarrow: false,
+                    font: { size: 16, color: '#e74c3c' }
+                },
+                // Etiqueta base derecha
+                {
+                    x: (xr + xu) / 2,
+                    y: -60,
+                    text: '<b>(xᵤ - xᵣ)</b>',
+                    showarrow: false,
+                    font: { size: 16, color: '#3498db' }
+                },
+                // Etiqueta altura izquierda
+                {
+                    x: xl - 0.8,
+                    y: fxl / 2,
+                    text: '<b>|f(xₗ)|</b>',
+                    showarrow: false,
+                    font: { size: 16, color: '#e74c3c' }
+                },
+                // Etiqueta altura derecha
+                {
+                    x: xu + 0.8,
+                    y: fxu / 2,
+                    text: '<b>|f(xᵤ)|</b>',
+                    showarrow: false,
+                    font: { size: 16, color: '#3498db' }
+                }
+            ]
+        });
+        
+        // ===== GRÁFICA =====
+        const tVals = [];
+        const fVals = [];
+        for (let t = 0; t <= 10; t += 0.1) {
+            tVals.push(t);
+            fVals.push(f(t));
+        }
+        
+        const iterX = result.iterations.map(r => parseFloat(r.xr));
+        const iterY = iterX.map(x => f(x));
+        
+        Plotly.newPlot('correctPlot', [
+            {
+                x: tVals,
+                y: fVals,
+                mode: 'lines',
+                name: 'f(t)',
+                line: { color: '#34495e', width: 3 }
+            },
+            {
+                x: [0, 10],
+                y: [0, 0],
+                mode: 'lines',
+                name: 'y = 0',
+                line: { color: '#e74c3c', width: 2, dash: 'dash' }
+            },
+            {
+                x: [0, 10],
+                y: [-700, 136.51],
+                mode: 'markers+text',
+                name: 'Puntos iniciales',
+                marker: { color: '#e74c3c', size: 12, symbol: 'square' },
+                text: ['f(0) = -700', 'f(10) = 136.51'],
+                textposition: ['bottom right', 'top left'],
+                textfont: { size: 14, color: '#e74c3c' }
+            },
+            {
+                x: iterX,
+                y: iterY,
+                mode: 'markers+lines+text',
+                name: 'Iteraciones',
+                marker: { color: '#27ae60', size: 10 },
+                line: { color: '#27ae60', width: 2, dash: 'dot' },
+                text: result.iterations.map(r => `Iter ${r.iter}`),
+                textposition: 'top'
+            }
+        ], {
+            title: {
+                text: 'Método de Falsa Posición',
+                font: { size: 20 }
+            },
+            xaxis: { 
+                title: 'Tiempo t (meses)',
+                range: [-0.5, 10.5]
+            },
+            yaxis: { 
+                title: 'f(t) = P(t) - 750',
+                gridcolor: '#ecf0f1'
+            },
+            showlegend: true,
+            height: 500
+        });
+        
+        // ===== CASO IDEAL: FUNCIÓN LINEAL =====
+        function fLineal(x) {
+            return 2*x - 5;
+        }
+        
+        const xLineal = [];
+        const yLineal = [];
+        for (let x = 0; x <= 5; x += 0.1) {
+            xLineal.push(x);
+            yLineal.push(fLineal(x));
+        }
+        
+        Plotly.newPlot('idealCase', [
+            {
+                x: xLineal,
+                y: yLineal,
+                mode: 'lines',
+                name: 'f(x) = 2x - 5',
+                line: { color: '#27ae60', width: 3 }
+            },
+            {
+                x: [0, 5],
+                y: [0, 0],
+                mode: 'lines',
+                name: 'y = 0',
+                line: { color: '#e74c3c', width: 2, dash: 'dash' }
+            },
+            {
+                x: [2.5],
+                y: [0],
+                mode: 'markers+text',
+                name: 'Raíz exacta',
+                marker: { size: 15, color: '#f39c12', symbol: 'star' },
+                text: ['x = 2.5 (1 iteración!)'],
+                textposition: 'top',
+                textfont: { size: 14 }
+            }
+        ], {
+            title: 'Caso IDEAL: Función Lineal',
+            xaxis: { title: 'x' },
+            yaxis: { title: 'f(x)' },
+            height: 400,
+            annotations: [{
+                x: 3.5,
+                y: 2,
+                text: 'Función lineal →<br>Falsa Posición da<br>la raíz en 1 paso',
+                showarrow: true,
+                arrowhead: 2,
+                ax: -40,
+                ay: -60
+            }]
+        });
+        
+        // ===== CASO PROBLEMÁTICO: ALTA CURVATURA =====
+        function fBad(x) {
+            return Math.pow(x, 10) - 1;
+        }
+        
+        const xBad = [];
+        const yBad = [];
+        for (let x = 0; x <= 1.3; x += 0.01) {
+            xBad.push(x);
+            yBad.push(fBad(x));
+        }
+        
+        // Simular primeras iteraciones de Falsa Posición en caso malo
+        let a_bad = 0;
+        let b_bad = 1.3;
+        const iterBad = [];
+        for (let i = 0; i < 5; i++) {
+            const fa = fBad(a_bad);
+            const fb = fBad(b_bad);
+            const xr = b_bad - (fb * (a_bad - b_bad)) / (fa - fb);
+            iterBad.push(xr);
+            
+            if (fa * fBad(xr) < 0) {
+                b_bad = xr;
+            } else {
+                a_bad = xr;
+            }
+        }
+        
+        Plotly.newPlot('badCase', [
+            {
+                x: xBad,
+                y: yBad,
+                mode: 'lines',
+                name: 'f(x) = x¹⁰ - 1',
+                line: { color: '#9b59b6', width: 3 }
+            },
+            {
+                x: [0, 1.3],
+                y: [0, 0],
+                mode: 'lines',
+                name: 'y = 0',
+                line: { color: '#e74c3c', width: 2, dash: 'dash' }
+            },
+            {
+                x: [1.0],
+                y: [0],
+                mode: 'markers+text',
+                name: 'Raíz verdadera',
+                marker: { size: 15, color: '#27ae60', symbol: 'star' },
+                text: ['x = 1'],
+                textposition: 'top',
+                textfont: { size: 14 }
+            },
+            {
+                x: iterBad,
+                y: iterBad.map(x => fBad(x)),
+                mode: 'markers',
+                name: 'Primeras 5 iter. (Falsa Posición)',
+                marker: { size: 8, color: '#e74c3c' }
+            },
+            // Línea secante inicial para mostrar el problema
+            {
+                x: [0, 1.3],
+                y: [fBad(0), fBad(1.3)],
+                mode: 'lines',
+                name: 'Aprox. lineal inicial',
+                line: { color: '#3498db', width: 2, dash: 'dot' }
+            }
+        ], {
+            title: 'Caso PROBLEMÁTICO: Alta Curvatura',
+            xaxis: { 
+                title: 'x',
+                range: [-0.1, 1.4]
+            },
+            yaxis: { 
+                title: 'f(x) = x¹⁰ - 1',
+                range: [-1.5, 5]
+            },
+            height: 400,
+            annotations: [
+                {
+                    x: 0.6,
+                    y: -0.5,
+                    text: 'Curvatura extrema →<br>Aprox. lineal muy mala',
+                    showarrow: true,
+                    arrowhead: 2,
+                    ax: 40,
+                    ay: 60,
+                    font: { color: '#e74c3c', size: 12 }
+                },
+                {
+                    x: 0.2,
+                    y: 3,
+                    text: '⚠️ 39 iteraciones vs<br>14 de bisección',
+                    showarrow: false,
+                    font: { color: '#e74c3c', size: 13, family: 'Arial Black' },
+                    bgcolor: '#fff3cd',
+                    bordercolor: '#ffc107',
+                    borderwidth: 2
+                }
+            ]
+        });
+    </script>
+
+</body>
+</html>
